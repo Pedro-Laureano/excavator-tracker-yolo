@@ -6,6 +6,7 @@ import numpy as np
 from ultralytics import YOLO
 from windowcapture import WindowCapture
 from collections import defaultdict
+from pathlib import Path
 import time
 
 def iniciar_programa():
@@ -16,7 +17,7 @@ def iniciar_programa():
         offset_y = 30
         wincap = WindowCapture(size=(960, 980), origin=(offset_x, offset_y))
 
-        model_path = "./weights/best.pt"
+        model_path = Path(__file__).parent / "weights" / "best.pt"
         model = YOLO(model_path)
         print(f"Modelo carregado de: {model_path}")
 
@@ -59,20 +60,18 @@ def iniciar_programa():
 
             for result in results:
                 img = result.plot()
-                if seguir and deixar_rastro:
-                    try:
-                        boxes = result.boxes.xywh.cpu()
-                        track_ids = result.boxes.id.int().cpu().tolist()
-                        for box, track_id in zip(boxes, track_ids):
-                            x, y, w, h = box
-                            track = track_history[track_id]
-                            track.append((float(x), float(y)))
-                            if len(track) > 30:
-                                track.pop(0)
-                            points = np.hstack(track).astype(np.int32).reshape((-1, 1, 2))
-                            cv2.polylines(img, [points], False, (230, 0, 0), 5)
-                    except:
-                        pass
+                # id é None quando nada está sendo rastreado no quadro
+                if seguir and deixar_rastro and result.boxes.id is not None:
+                    boxes = result.boxes.xywh.cpu()
+                    track_ids = result.boxes.id.int().cpu().tolist()
+                    for box, track_id in zip(boxes, track_ids):
+                        x, y, w, h = box
+                        track = track_history[track_id]
+                        track.append((float(x), float(y)))
+                        if len(track) > 30:
+                            track.pop(0)
+                        points = np.hstack(track).astype(np.int32).reshape((-1, 1, 2))
+                        cv2.polylines(img, [points], False, (230, 0, 0), 5)
 
             cv2.imshow("Tela - Detecção", img)
 
