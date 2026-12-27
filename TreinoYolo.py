@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from ultralytics import YOLO
 
 # para marcar as imagens
@@ -10,14 +12,12 @@ def main():
 
     # Use the model
     model.train(
-    data="D:/14- Faculdade/Python/Aps_6_prd/escavadeira.yaml",
+    data=Path(__file__).parent / "escavadeira.yaml",
     epochs=50,
-    device=0,
     imgsz=640,
     batch=2,
     workers=0,
-    cache=False,
-    augment=False  # desativa augmentations como mosaic
+    cache=False
 )
  # train the model
     metrics = model.val()  # evaluate model performance on the validation set

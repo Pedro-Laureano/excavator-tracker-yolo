@@ -1,5 +1,5 @@
-train: D:\14- Faculdade\Python\Aps_6_prd\datasets\escavadeira\train\images
-val: D:\14- Faculdade\Python\Aps_6_prd\datasets\escavadeira\val\images
+train: datasets/escavadeira/train/images
+val: datasets/escavadeira/val/images
 
 nc: 1
 names: ['escavadeira']
